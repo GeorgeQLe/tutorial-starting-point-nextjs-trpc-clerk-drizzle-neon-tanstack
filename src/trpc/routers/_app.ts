@@ -11,6 +11,7 @@
  */
 
 import { createTRPCRouter, publicProcedure } from "../init";
+import { userRouter } from "./user";
 
 export const appRouter = createTRPCRouter({
   /**
@@ -23,8 +24,14 @@ export const appRouter = createTRPCRouter({
   }),
 
   /**
-   * Add routers here:
-   * user: userRouter,
+   * User Router
+   * -----------
+   * WHY: User-related operations with Clerk integration.
+   */
+  user: userRouter,
+
+  /**
+   * Add more routers here:
    * posts: postsRouter,
    */
 });
