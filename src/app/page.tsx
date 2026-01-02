@@ -1,65 +1,79 @@
-import Image from "next/image";
+/**
+ * =============================================================================
+ * HOME PAGE - Landing and Dashboard with Clerk
+ * =============================================================================
+ *
+ * WHY: Demonstrates Clerk auth state and tRPC integration.
+ *
+ * WHAT: Shows welcome message, server-side tRPC call, and client content.
+ *
+ * =============================================================================
+ */
 
-export default function Home() {
+import { currentUser } from "@clerk/nextjs/server";
+import { Header } from "@/components/header";
+import { api, HydrateClient } from "@/trpc/server";
+import { HomeContent } from "./home-content";
+
+export default async function HomePage() {
+  /**
+   * Server-side User
+   * ----------------
+   * WHY: Get current user on the server for personalization.
+   *
+   * WHAT: Uses Clerk's currentUser() which returns full user object.
+   *
+   * KEY DIFFERENCE FROM NEXTAUTH:
+   *   - currentUser() instead of auth()
+   *   - Returns Clerk user object, not session
+   */
+  const user = await currentUser();
+
+  /**
+   * Server-side tRPC
+   * ----------------
+   * WHY: Fetch data before render for instant display.
+   */
+  const serverCaller = await api();
+  const healthCheck = await serverCaller.health();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <HydrateClient>
+        <main className="container mx-auto px-4 py-8">
+          {/* Welcome Section */}
+          <section className="mb-8">
+            <h1 className="text-4xl font-bold tracking-tight">
+              {user
+                ? `Welcome back, ${user.firstName ?? "User"}!`
+                : "Welcome to Next.js + Clerk Starter"}
+            </h1>
+            <p className="mt-2 text-lg text-muted-foreground">
+              {user
+                ? "Here's what's happening with your account."
+                : "A modern full-stack starter with managed authentication."}
+            </p>
+          </section>
+
+          {/* Server Data Demo */}
+          <section className="mb-8 rounded-lg border bg-card p-6">
+            <h2 className="mb-4 text-xl font-semibold">
+              Server-Side tRPC Demo
+            </h2>
+            <p className="text-muted-foreground">
+              Data fetched on the server before page rendered:
+            </p>
+            <pre className="mt-4 overflow-x-auto rounded bg-muted p-4 text-sm">
+              {JSON.stringify(healthCheck, null, 2)}
+            </pre>
+          </section>
+
+          {/* Client Content */}
+          <HomeContent />
+        </main>
+      </HydrateClient>
     </div>
   );
 }
